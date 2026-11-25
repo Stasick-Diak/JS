@@ -1,0 +1,4 @@
+[
+  { "id": "alpha", "name": "Кімната Альфа", "players": 2, "max": 10, "arenaSize": 1500 },
+  { "id": "beta", "name": "Астероїдне Поле", "players": 8, "max": 8, "arenaSize": 2000 }
+]

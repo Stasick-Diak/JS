@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Space Arcade — Lab 8 (Production & PWA)</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+    .hidden { display: none !important; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1, h2 { font-size: 1.3rem; color: #38bdf8; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.95rem;
+    }
+    button {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      background: #10b981;
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #475569;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+    button.secondary { background: #38bdf8; }
+    ul#rooms-list {
+      list-style: none;
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px;
+      background: #0f172a;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+
+    #net-controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 15;
+    }
+    #net-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: #cbd5e1;
+    }
+
+    #chat-panel {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: 320px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 15;
+      backdrop-filter: blur(4px);
+    }
+    #room-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+    }
+    #players-bar { font-size: 0.8rem; color: #94a3b8; }
+    #chat-messages {
+      height: 120px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 4px;
+    }
+    .msg-system { color: #f59e0b; font-style: italic; }
+    .msg-chat strong { color: #10b981; }
+    #btn-leave {
+      background: #ef4444;
+      color: #fff;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader-screen" class="overlay">
+    <div class="card">
+      <h2>Завантаження ресурсів...</h2>
+      <p id="loader-status">Підготовка...</p>
+    </div>
+  </div>
+
+  <div id="lobby-screen" class="overlay hidden">
+    <div class="card">
+      <h1>Космічне Лобі</h1>
+      <input id="player-name" type="text" placeholder="Ваш позивний (ім'я)..." maxlength="20" />
+      <div class="row">
+        <input id="new-room-name" type="text" placeholder="Назва нової кімнати..." maxlength="30" />
+        <button id="btn-create-room" class="secondary">Створити</button>
+      </div>
+      <ul id="rooms-list"></ul>
+      <button id="btn-join" disabled>Увійти в кімнату</button>
+    </div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="net-controls" class="hidden">
+    <strong style="color:#38bdf8;">Мережевий дебаг (Lab 8 Prod)</strong>
+    <label><input type="checkbox" id="chk-binary" checked /> Бінарний протокол (DataView)</label>
+    <label><input type="checkbox" id="chk-prediction" checked /> Client-Side Prediction</label>
+    <label><input type="checkbox" id="chk-worker" checked /> Web Worker (Інтерполяція)</label>
+    <label>Штучний лаг (мс): <input type="number" id="inp-lag" value="0" min="0" max="500" step="25" style="width:65px; background:#0f172a; color:#fff; border:1px solid #475569; border-radius:4px; padding:2px 4px;" /></label>
+    <label>Втрата пакетів (%): <input type="number" id="inp-loss" value="0" min="0" max="50" step="5" style="width:65px; background:#0f172a; color:#fff; border:1px solid #475569; border-radius:4px; padding:2px 4px;" /></label>
+    <button id="btn-spawn-bots" class="secondary" style="margin-top:4px; padding:6px 10px;">Запустити 8 ботів (30с тест)</button>
+  </div>
+
+  <div id="chat-panel" class="hidden">
+    <div id="room-header">
+      <span id="current-room-title">Кімната</span>
+      <span id="ws-status" style="color:#10b981;">● Online</span>
+      <button id="btn-leave">Вийти</button>
+    </div>
+    <div id="players-bar">Гравці: —</div>
+    <div id="chat-messages"></div>
+    <form id="chat-form" class="row">
+      <input id="chat-input" type="text" placeholder="Повідомлення..." maxlength="500" autocomplete="off" />
+      <button type="submit">OK</button>
+    </form>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

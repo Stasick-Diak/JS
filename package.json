@@ -1,0 +1,31 @@
+{
+  "name": "space-arcade-monorepo",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "scripts": {
+    "typecheck": "npm --workspace=shared run build && npm --workspace=server run typecheck && npm --workspace=client run typecheck",
+    "lint": "eslint shared/src server/src client/src e2e",
+    "test": "npm --workspace=shared run test && npm --workspace=server run test && npm --workspace=client run test",
+    "test:coverage": "npm --workspace=shared run test:coverage",
+    "test:e2e": "playwright test",
+    "bench": "npm --workspace=server run bench",
+    "dev:server": "npm --workspace=server run dev",
+    "dev:client": "npm --workspace=client run dev",
+    "build": "npm --workspace=shared run build && npm --workspace=client run build && npm --workspace=server run build",
+    "start": "npm --workspace=server run start"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "@vitest/coverage-v8": "^2.1.8",
+    "eslint": "^9.16.0",
+    "fast-check": "^3.23.1",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

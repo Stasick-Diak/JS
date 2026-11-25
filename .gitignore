@@ -1,0 +1,8 @@
+﻿node_modules/
+dist/
+test-results/
+playwright-report/
+logs/
+*.ndjson
+.env
+*.log

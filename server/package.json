@@ -1,0 +1,23 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "vitest run",
+    "bench": "tsc && node dist/bench.js",
+    "start": "tsc && node dist/index.js",
+    "dev": "tsc && node --watch dist/index.js"
+  },
+  "dependencies": {
+    "pino": "^9.6.0",
+    "shared": "*",
+    "ws": "^8.18.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.13"
+  }
+}

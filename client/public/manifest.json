@@ -1,0 +1,10 @@
+{
+  "images": {
+    "ship": "/assets/ship.png",
+    "asteroid": "/assets/asteroid.png",
+    "bullet": "/assets/bullet.png"
+  },
+  "audio": {
+    "laser": "/assets/laser.mp3"
+  }
+}
